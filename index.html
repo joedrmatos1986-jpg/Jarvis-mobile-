@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020913"><meta name="description" content="JARVIS Mobile 3.0 — assistente pessoal holográfico.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>JARVIS Mobile 3.0</title>
+<style>
+:root{--cyan:#51e3ff;--blue:#168bff;--gold:#ffbd58;--ink:#020913}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--ink);color:#e1faff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+body{background:radial-gradient(ellipse at 50% 28%,#0c2e49 0,#061727 38%,#020710 78%)}
+.app{max-width:760px;margin:auto;min-height:100svh;padding:calc(env(safe-area-inset-top) + 14px) 15px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;color:#8abbd0;font-size:9px;letter-spacing:.16em}.brand{font-weight:800;color:#e1faff}.online{display:flex;align-items:center;gap:6px}.led{width:7px;height:7px;background:#62ffba;border-radius:50%;box-shadow:0 0 10px #62ffba}
+h1{text-align:center;font-size:30px;font-weight:300;letter-spacing:.3em;margin:16px 0 2px}.tag{text-align:center;font-size:8px;color:#7daec5;letter-spacing:.25em}
+.corebox{width:min(86vw,370px);aspect-ratio:1;margin:8px auto 5px;position:relative;touch-action:pan-y}
+canvas{width:100%;height:100%;display:block}.corehint{position:absolute;bottom:3%;width:100%;text-align:center;color:#6399b1;font-size:7px;letter-spacing:.16em;pointer-events:none}
+.statebar{display:flex;justify-content:center;gap:8px;align-items:center;color:#8eddf1;font-size:9px;letter-spacing:.15em;margin:2px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.card{border:1px solid #42d7f52e;background:linear-gradient(145deg,#0b2d43cc,#04111ddd);border-radius:9px;padding:10px 6px;text-align:center;min-width:0}.card small{display:block;color:#7daec5;font-size:7px;letter-spacing:.13em;margin-bottom:5px}.card strong{font-size:10px;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+button{border:1px solid #49dfff66;background:linear-gradient(145deg,#0b3048,#061726);color:#dffaff;border-radius:9px;padding:11px 7px;font:inherit;font-size:9px;letter-spacing:.08em;min-height:39px;cursor:pointer}
+button:active,button.active{background:#125078;box-shadow:0 0 14px #26bfff44}button.primary{background:linear-gradient(90deg,#07527b,#0b2b48);border-color:#64eaff}
+.panel{border:1px solid #41d9f52e;background:#041522d9;border-radius:11px;padding:12px;margin-top:9px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}.panelhead b{font-size:9px;letter-spacing:.18em;color:#9cecff}.panelhead span{font-size:8px;color:#6e9db2}
+.chatlog{height:145px;overflow:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.msg{max-width:92%;padding:8px 10px;border-radius:9px;font-size:11px;line-height:1.45;white-space:pre-wrap}.assistant{align-self:flex-start;background:#0b3045;color:#d8f7ff;border:1px solid #48dfff33}.user{align-self:flex-end;background:#0d4c70;color:white}
+.inputrow{display:flex;gap:6px}.inputrow input{min-width:0;flex:1;background:#020b14;border:1px solid #2b7695;color:#e2fbff;border-radius:8px;padding:10px;font:inherit;font-size:11px}.inputrow button{padding:0 12px}
+.status{font-size:9px;color:#88b4c7;margin-top:7px;min-height:13px}
+.weather{display:flex;justify-content:space-between;align-items:center;gap:10px}.weather strong{font-size:21px;font-weight:300}.weather small{display:block;color:#7daec5;font-size:9px;line-height:1.5}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.note{font-size:8px;line-height:1.45;color:#6d94a8;margin-top:8px}
+footer{text-align:center;color:#456b80;font-size:7px;letter-spacing:.18em;padding-top:17px;margin-top:auto}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body><main class="app">
+<header><span class="brand">J.A.R.V.I.S. / MOBILE 3.0</span><span class="online"><i class="led"></i><span id="connection">INTERFACE ONLINE</span></span></header>
+<h1>JARVIS</h1><div class="tag">PERSONAL ASSISTANT · HOLOGRAPHIC CORE</div>
+<section class="corebox"><canvas id="core"></canvas><div class="corehint">ARRASTE PARA RODAR · TOQUE PARA INTERAGIR</div></section>
+<div class="statebar"><span>●</span><span id="mode">À ESCUTA</span><span>·</span><span id="clock">--:--:--</span></div>
+<section class="cards">
+<div class="card"><small>ASSISTENTE</small><strong id="aiState">LOCAL</strong></div>
+<div class="card"><small>METEOROLOGIA</small><strong id="temp">-- °C</strong></div>
+<div class="card"><small>ESTADO</small><strong id="sysState">PRONTO</strong></div>
+</section>
+<section class="panel">
+<div class="panelhead"><b>CANAL DE COMUNICAÇÃO</b><span id="chatMode">TEXTO / VOZ</span></div>
+<div class="chatlog" id="chatlog"><div class="msg assistant">Sistemas operacionais. JARVIS ao seu dispor, senhor. Como posso ajudar?</div></div>
+<div class="inputrow"><input id="prompt" placeholder="Escreva uma mensagem..." autocomplete="off"><button id="send" class="primary">ENVIAR</button></div>
+<div class="status" id="chatStatus">Assistente local. Configure o servidor para ativar a IA.</div>
+</section>
+<section class="panel">
+<div class="panelhead"><b>INFORMAÇÃO AMBIENTE</b><span id="weatherPlace">LOCALIZAÇÃO NÃO DEFINIDA</span></div>
+<div class="weather"><div><strong id="weatherTemp">--°</strong><small id="weatherDesc">Meteorologia por consultar</small></div><button id="weatherBtn">ATUALIZAR TEMPO</button></div>
+<div class="note">A meteorologia utiliza a localização apenas após autorização do utilizador. Os dados são consultados no Open-Meteo.</div>
+</section>
+<section class="actions">
+<button id="voice">◉ ATIVAR VOZ</button><button id="calendar">▦ NOVO COMPROMISSO</button>
+<button id="diagnostic">⌁ DIAGNÓSTICO</button><button id="ambient">◉ MODO AMBIENTE</button>
+</section>
+<div class="note">A ligação à IA requer um pequeno servidor privado e uma chave API guardada no servidor — nunca no telefone. A agenda abre o calendário para criar um evento; não lê os teus compromissos.</div>
+<footer>JARVIS MOBILE · V.3.0 · PRIVACIDADE POR DESENHO</footer>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),canvas=$('core'),ctx=canvas.getContext('2d');
+let w=0,h=0,dpr=1,rx=-.35,ry=.25,drag=false,lx=0,ly=0,amber=false,previousResponseId=null;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function proj(x,y,z){const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),x1=x*cy-z*sy,z1=x*sy+z*cy,y1=y*cx-z1*sx,z2=y*sx+z1*cx,k=1/(2.8-z2*.42);return [w/2+x1*k*w*.39,h/2+y1*k*h*.39]}
+function path(points,color,width=1,alpha=.8){ctx.beginPath();points.forEach((p,i)=>{const q=proj(...p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha;ctx.stroke();ctx.globalAlpha=1}
+function ring(r,tilt,phase,color){let p=[];for(let i=0;i<=150;i++){const a=i/150*Math.PI*2+phase;p.push([Math.cos(a)*r,Math.sin(a)*r*Math.cos(tilt),Math.sin(a)*r*Math.sin(tilt)])}path(p,color,1,.8)}
+function draw(t){ctx.clearRect(0,0,w,h);const c=amber?'#ffbd58':'#51e3ff',b=amber?'#d58b31':'#168bff';for(let i=0;i<6;i++)ring(.53+i*.065,i%2?.9:.15,t*.00013*(i%2?1:-1),i===2?c:b);for(let i=0;i<3;i++)ring(.29+i*.065,Math.PI/2*(i+1)/4,t*.00023*(i%2?1:-1),c);for(let i=0;i<28;i++){let a=i*Math.PI/14+t*.0001;path([[Math.cos(a)*.83,Math.sin(a)*.83,0],[Math.cos(a)*.91,Math.sin(a)*.91,0]],c,1,.55)}
+const p=proj(0,0,0),r=Math.min(w,h)*.105,g=ctx.createRadialGradient(p[0]-r*.3,p[1]-r*.3,2,p[0],p[1],r*1.4);g.addColorStop(0,'#f4ffff');g.addColorStop(.18,c);g.addColorStop(.5,b);g.addColorStop(1,'#03172a');ctx.save();ctx.shadowBlur=30;ctx.shadowColor=c;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p[0],p[1],r,0,Math.PI*2);ctx.fill();ctx.restore();ctx.strokeStyle=c;ctx.beginPath();ctx.arc(p[0],p[1],r*1.25,0,Math.PI*2);ctx.stroke();ctx.fillStyle='white';ctx.font=`300 ${r*.9}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('J',p[0],p[1]);requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+canvas.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-lx)*.009;rx+=(e.clientY-ly)*.009;lx=e.clientX;ly=e.clientY};canvas.onpointerup=()=>drag=false;canvas.onpointercancel=()=>drag=false;canvas.onclick=()=>{$('mode').textContent='NÚCLEO ATIVO';setTimeout(()=>$('mode').textContent='À ESCUTA',1500)};
+function clock(){ $('clock').textContent=new Intl.DateTimeFormat('pt-PT',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}clock();setInterval(clock,1000);
+function addMsg(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chatlog').appendChild(d);$('chatlog').scrollTop=$('chatlog').scrollHeight}
+function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.97;speechSynthesis.speak(u)}
+async function sendMessage(text){text=text.trim();if(!text)return;addMsg(text,'user');$('prompt').value='';$('chatStatus').textContent='A processar...';$('mode').textContent='A PENSAR';$('aiState').textContent='A PROCESSAR';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,previous_response_id:previousResponseId})});if(!r.ok)throw new Error(r.status===503?'Servidor de IA ainda não configurado.':'Erro de comunicação ('+r.status+').');const data=await r.json();previousResponseId=data.response_id||null;addMsg(data.reply,'assistant');$('chatStatus').textContent='Ligação IA ativa.';$('aiState').textContent='CONECTADO';speak(data.reply)}
+catch(e){const local=localReply(text);addMsg(local,'assistant');$('chatStatus').textContent=e.message+' A responder em modo local.';$('aiState').textContent='LOCAL'}
+finally{$('mode').textContent='À ESCUTA'}}
+function localReply(t){const s=t.toLowerCase();if(s.includes('hora'))return 'A hora local é '+$('clock').textContent+'.';if(s.includes('data')||s.includes('dia'))return 'Hoje é '+new Intl.DateTimeFormat('pt-PT',{dateStyle:'full'}).format(new Date())+'.';if(s.includes('tempo')||s.includes('meteorologia'))return $('weatherDesc').textContent+'. '+$('weatherTemp').textContent;if(s.includes('ajuda'))return 'Posso consultar a hora, a data e a meteorologia. Para conversa inteligente, configure o servidor seguro da IA.';return 'Recebi a sua mensagem. Estou em modo local; configure a ligação segura à IA para ativar conversação inteligente.'}
+$('send').onclick=()=>sendMessage($('prompt').value);$('prompt').onkeydown=e=>{if(e.key==='Enter')sendMessage($('prompt').value)};
+$('voice').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('chatStatus').textContent='Reconhecimento de voz não suportado neste navegador.';return}const rec=new SR();rec.lang='pt-PT';rec.interimResults=false;$('mode').textContent='A ESCUTAR';rec.onresult=e=>sendMessage(e.results[0][0].transcript);rec.onerror=()=>$('chatStatus').textContent='Não foi possível utilizar o microfone.';rec.onend=()=>$('mode').textContent='À ESCUTA';try{rec.start()}catch(e){$('chatStatus').textContent='Não foi possível iniciar o microfone.'}};
+$('diagnostic').onclick=()=>{$('chatStatus').textContent='Diagnóstico: núcleo Canvas ativo; interface PWA pronta; canal IA '+(location.protocol==='https:'?'em HTTPS':'em modo local');$('sysState').textContent='DIAGNÓSTICO OK'};
+$('ambient').onclick=()=>{amber=!amber;document.documentElement.style.setProperty('--cyan',amber?'#ffbd58':'#51e3ff');$('ambient').classList.toggle('active',amber);$('chatStatus').textContent=amber?'Paleta âmbar ativada.':'Paleta holográfica azul restaurada.'};
+$('calendar').onclick=()=>{const start=new Date();start.setMinutes(0,0,0);start.setHours(start.getHours()+1);const end=new Date(start.getTime()+3600000);const fmt=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');const url='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Compromisso JARVIS')+'&dates='+fmt(start)+'/'+fmt(end);window.open(url,'_blank','noopener');};
+const wx={0:'Céu limpo',1:'Predominantemente limpo',2:'Parcialmente nublado',3:'Nublado',45:'Nevoeiro',48:'Nevoeiro',51:'Chuvisco',53:'Chuvisco',55:'Chuvisco',61:'Chuva fraca',63:'Chuva moderada',65:'Chuva forte',71:'Neve fraca',80:'Aguaceiros',81:'Aguaceiros',82:'Aguaceiros fortes',95:'Trovoada'};
+async function weather(lat,lon){$('weatherDesc').textContent='A consultar...';try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`);if(!r.ok)throw 0;const d=await r.json();$('weatherTemp').textContent=Math.round(d.current.temperature_2m)+'°C';$('temp').textContent=Math.round(d.current.temperature_2m)+' °C';$('weatherDesc').textContent=wx[d.current.weather_code]||'Condição atual';$('weatherPlace').textContent='LOCALIZAÇÃO AUTORIZADA'}catch(e){$('weatherDesc').textContent='Não foi possível obter meteorologia.'}}
+$('weatherBtn').onclick=()=>{if(!navigator.geolocation){$('weatherDesc').textContent='Geolocalização indisponível.';return}$('weatherDesc').textContent='A aguardar autorização...';navigator.geolocation.getCurrentPosition(p=>weather(p.coords.latitude,p.coords.longitude),()=>{$('weatherDesc').textContent='Permita a localização para consultar o tempo.'},{timeout:10000,maximumAge:600000})};
+if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script></body></html>
